@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true">
+
+    <!-- <property name="LOG_PATH" value="/app/logs"/> -->
+	<property name="LOG_PATH" value="${LOG_PATH:-./logs}"/>
+    <property name="JSON_LOG_FILE" value="${LOG_PATH}/app.json.log"/>
+
+    <!-- RequestId and MDC pattern -->
+    <conversionRule conversionWord="clr"
+                    converterClass="org.springframework.boot.logging.logback.ColorConverter"/>
+
+    <!-- Console appender (plain text) 
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId}] %logger{36} - %msg%n
+            </pattern>
+        </encoder>
+    </appender> -->
+	
+	<!-- Console appender (plain text) -->
+	<appender name="PLAIN_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/app.log</file>
+    <append>true</append>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+        <fileNamePattern>${LOG_PATH}/app.%d{yyyy-MM-dd}.log</fileNamePattern>
+        <maxHistory>7</maxHistory>
+    </rollingPolicy>
+    <encoder>
+        <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId}] %logger{36} - %msg%n</pattern>
+    </encoder>
+    </appender>
+
+    <!-- JSON file appender -->
+    <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${JSON_LOG_FILE}</file>
+        <append>true</append>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/app.%d{yyyy-MM-dd}.json</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp>
+                    <fieldName>timestamp</fieldName>
+                </timestamp>
+                <pattern>
+                    <pattern>
+                        {
+                        "level": "%level",
+                        "logger": "%logger",
+                        "thread": "%thread",
+                        "message": "%message",
+                        "requestId": "%X{requestId}",
+                        "userId": "%X{userId}",
+                        "path": "%X{path}",
+                        "httpMethod": "%X{httpMethod}",
+                        "statusCode": "%X{statusCode}",
+                        "durationMs": "%X{durationMs}"
+                        }
+                    </pattern>
+                </pattern>
+            </providers>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <!-- <appender-ref ref="CONSOLE"/> -->
+		<appender-ref ref="PLAIN_FILE"/>
+        <appender-ref ref="JSON_FILE"/>
+    </root>
+</configuration>
